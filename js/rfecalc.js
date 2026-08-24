@@ -8,9 +8,64 @@
 
 O = new OET65Calc();
 
+// Which wizard step (1-4) each guided-flow field belongs to. Used to route
+// a user back to the right page if the final check at step 5 fails, and to
+// warn a page about problems left behind on an earlier page.
+var fieldStepMap = {
+	radioname : 1, freq : 1, power : 1,
+	feedtype : 2, feedlength : 2, feedloss : 2,
+	antennatype : 3, gain : 3,
+	dutycycle : 4, txtime : 4, rxtime : 4
+};
+
+// Persist the current state immediately. Called after every field edit and
+// on every Back/Next click so navigating never drops in-progress data.
+function saveOET65State(){
+	localStorage.setItem("OET65", O.serialize());
+}
+
+// If this page is one of the guided steps (1.html-4.html) and an earlier
+// step has missing/invalid data, show a non-blocking heads-up so the user
+// knows before they reach the final calculation - without stopping them
+// from moving around freely.
+function showEarlierStepWarnings(){
+	var fileName = location.href.split("/").slice(-1)[0];
+	var step = parseInt(fileName, 10);
+	if( isNaN(step) || step < 1 || step > 4 ){
+		return;
+	}
+
+	var validation = O.validateGuided();
+	if( validation.valid ){
+		return;
+	}
+
+	var earlierSteps = [];
+	validation.invalid.forEach(function(field){
+		var fieldStep = fieldStepMap[field] || 1;
+		if( fieldStep < step && earlierSteps.indexOf(fieldStep) === -1 ){
+			earlierSteps.push(fieldStep);
+		}
+	});
+	if( earlierSteps.length === 0 ){
+		return;
+	}
+	earlierSteps.sort();
+
+	var msg = "Step" + (earlierSteps.length > 1 ? "s " : " ") + earlierSteps.join(", ") +
+		(earlierSteps.length > 1 ? " still have" : " still has") + " missing or invalid information.";
+	var $banner = $('<div class="alert alert-warning d-print-none" role="alert"></div>').text(msg);
+	$('.container-md').first().prepend($banner);
+}
+
 window.addEventListener("load", function(){
 	if( window.localStorage.getItem("OET65")){
-		O.deseralize(localStorage.getItem("OET65"));
+		var restored = O.deserialize(localStorage.getItem("OET65"));
+		if( ! restored ){
+			// stored data was corrupt/unreadable - drop it and start clean
+			localStorage.removeItem("OET65");
+			return;
+		}
 		$('#radioname').val(O.getRadioName()).change();
 		$('#frequency').val(O.getFreq()).change();
 		$('#power').val(O.getPower()).change();
@@ -26,8 +81,8 @@ window.addEventListener("load", function(){
 		if( O.getGainVal() ){
 			$('#antennagain').val(O.getGainVal()).change();
 		} else {
-			O.setGain(2.2);
-			$('#antennagain').val(2.2).change();
+			O.setGain(2.15);
+			$('#antennagain').val(2.15).change();
 		}
 		if( parseFloat(O.getTxTime()) > 0){
 			$('#txtime').val(O.getTxTime()).change();
@@ -40,129 +95,125 @@ window.addEventListener("load", function(){
 			$('#rxtime').val(0).change();
 		}
 		$('#groundeffect').prop("checked", O.getGroundEffect());
-		$('#groundeffect').removeClass("is-invalid").addClass("is-valid");		
+		$('#groundeffect').removeClass("is-invalid").addClass("is-valid");
 		$("#dutycycle").val(O.getDutyCycleLabel());
 		if( O.getDutyCycleLabel() !== "ZZZ" ){
 			$("#dutycycle").removeClass("is-invalid").addClass("is-valid");
 		}
 		$("#dutycyclepct").val(O.getDutyCycle() * 100).change();
 	}
+
+	showEarlierStepWarnings();
 });
 
 $('#radioname').on('change', function() {
 	var input=$(this);
-	var re = /^.+$/;
-	var is_valid = re.test(input.val());
-	if(is_valid){
-		O.setRadioName(input.val());
+	O.setRadioName(input.val());
+	if( isValidText(input.val()) ){
 		input.removeClass("is-invalid").addClass("is-valid");
 	} else {
-		O.setRadioName(null);
 		input.removeClass("is-valid").addClass("is-invalid");
 	}
+	saveOET65State();
 });
 
 $('#frequency').on('change', function() {
 	var input=$(this);
-    if(input.val() >= 0.3 && input.val() < 100000){
-		O.setFreq(input.val());
+	O.setFreq(input.val());
+	if( isValidFreq(input.val()) ){
 		input.removeClass("is-invalid").addClass("is-valid");
 	} else {
-		O.setFreq(null);
 		input.removeClass("is-valid").addClass("is-invalid");
 	}
+	saveOET65State();
 });
 
 $('#power').on('change', function() {
 	var input=$(this);
-    if(input.val() > 0 && input.val() < 1500.1){
-		O.setPower(input.val());
+	O.setPower(input.val());
+	if( isValidPower(input.val()) ){
 		input.removeClass("is-invalid").addClass("is-valid");
 	} else {
-		O.setPower(null);
 		input.removeClass("is-valid").addClass("is-invalid");
 	}
+	saveOET65State();
 });
 
 $('#feedtype').on('change', function() {
 	var input=$(this);
-	var re = /^.+$/;
-	var is_valid = re.test(input.val());
-	if(is_valid){
-		O.setFeedType(input.val());
+	O.setFeedType(input.val());
+	if( isValidText(input.val()) ){
 		input.removeClass("is-invalid").addClass("is-valid");
 	} else {
-		O.setFeedType(null);
 		input.removeClass("is-valid").addClass("is-invalid");
 	}
+	saveOET65State();
 });
 
 $('#feedlength').on('change', function() {
 	var input=$(this);
-    if(input.val() > 0 ){
-		O.setFeedLength(input.val());
+	O.setFeedLength(input.val());
+	if( isValidFeedLength(input.val()) ){
 		input.removeClass("is-invalid").addClass("is-valid");
 	} else {
-		proceedOK= false;
 		input.removeClass("is-valid").addClass("is-invalid");
 	}
+	saveOET65State();
 });
 
 $('#feedloss').on('change', function() {
 	var input=$(this);
-    if(input.val() > 0 && input.val() < 20){
-		O.setFeedLoss(input.val())
+	O.setFeedLoss(input.val());
+	if( isValidFeedLoss(input.val()) ){
 		input.removeClass("is-invalid").addClass("is-valid");
 	} else {
-		proceedOK= false;
 		input.removeClass("is-valid").addClass("is-invalid");
 	}
+	saveOET65State();
 });
 
 $('#antennatype').on('change', function() {
 	var input=$(this);
-	var re = /^.+$/;
-	var is_valid = re.test(input.val());
-	if(is_valid){
-		O.setAntennaType(input.val());
+	O.setAntennaType(input.val());
+	if( isValidText(input.val()) ){
 		input.removeClass("is-invalid").addClass("is-valid");
 	} else {
-		O.setAntennaType(null);
 		input.removeClass("is-valid").addClass("is-invalid");
 	}
+	saveOET65State();
 });
 
 $('#antennagain').on('change', function() {
 	var input=$(this);
-    if(input.val() > -30 && input.val() < 30){
-		O.setGain(input.val());
+	O.setGain(input.val());
+	if( isValidGain(input.val()) ){
 		input.removeClass("is-invalid").addClass("is-valid");
 	} else {
-		O.setGain(null);
 		input.removeClass("is-valid").addClass("is-invalid");
 	}
+	saveOET65State();
 });
 
 $('#txtime').on('change', function() {
 	var input=$(this);
-	if(input.val() > 0 && input.val() <= 30){
-		O.setTxTime(input.val());
+	O.setTxTime(input.val());
+	if( isValidTxTime(input.val()) ){
 		input.removeClass("is-invalid").addClass("is-valid");
 	} else {
-		O.setTxTime(null);
 		input.removeClass("is-valid").addClass("is-invalid");
 	}
+	saveOET65State();
 });
 
 $('#rxtime').on('change', function() {
 	var input=$(this);
-	if(input.val() > 0 && input.val() <= 30){
-		O.setRxTime(input.val());
+	O.setRxTime(input.val());
+	if( isValidRxTime(input.val()) ){
 		input.removeClass("is-invalid").addClass("is-valid");
 	} else {
-		O.setRxTime(null);
 		input.removeClass("is-valid").addClass("is-invalid");
 	}
+	saveOET65State();
 });
 
 $('#dutycycle').on('change', function() {
@@ -176,37 +227,24 @@ $('#dutycycle').on('change', function() {
 		O.setDutyCycleLabel(null);
 		input.removeClass("is-valid").addClass("is-invalid");
 	}
-});
-
-$('#dutycycle').on('change', function() {
-	var input=$(this);
-	if(input.val() !== "ZZZ"){
-		O.setDutyCycle($("#dutycycle option:selected").text());
-		O.setDutyCycleLabel(input.val());
-		input.removeClass("is-invalid").addClass("is-valid");
-	} else {
-		O.setDutyCycle(null);
-		O.setDutyCycleLabel(null);
-		input.removeClass("is-valid").addClass("is-invalid");
-	}
+	saveOET65State();
 });
 
 $('#feedunit').on('change', function() {
 	var input=$(this);
-	var re = /^.+$/;
-    var is_valid = re.test(input.val());
-	if(is_valid){
-		O.setFeedUnit($("#feedunit option:selected").val());
+	O.setFeedUnit($("#feedunit option:selected").val());
+	if( isValidText(input.val()) ){
 		input.removeClass("is-invalid").addClass("is-valid");
 	} else {
-		O.setFeedUnit(null);
 		input.removeClass("is-valid").addClass("is-invalid");
 	}
+	saveOET65State();
 });
 
 $('#groundeffect').on('change', function() {
 	O.setGroundEffect($('#groundeffect').prop("checked"));
 	$(this).removeClass("is-invalid").addClass("is-valid");
+	saveOET65State();
 });
 
 // Oneshot calculator
@@ -214,10 +252,11 @@ function runOETCalc(){
 
     var pwrInAnt;
     var timeavgmod;
+	var isGuided = !! document.getElementById("feedloss");
 
 	// Which form are we in? If it's the quick form, the power field is already adjusted
 	// if it's the walkthrough, it's not
-	if( ! document.getElementById("feedloss") ){
+	if( ! isGuided ){
 		pwrInAnt = O.getPower();
 		console.log("pwrInAnt: precalc: " + pwrInAnt);
 		// Calculate and display the ERP
@@ -245,19 +284,27 @@ function runOETCalc(){
 		O.groundEffectOn();
 	}
 
-	OETReady = false;
-	if( ! document.getElementById("feedloss") ) {
-		OETReady = O.isReadyQuick();
-	} else {
-		OETReady = O.isReadyGuided();
-	}
+	// Full, from-scratch validation - this is the one required gate before a
+	// report can be produced. Field-level styling on the way here is only
+	// ever advisory, so we cannot trust it; re-check everything now.
+	var validation = isGuided ? O.validateGuided() : O.validateQuick();
 
-	if( ! OETReady ){
-		// only reset the quick form
-		if( ! document.getElementById("feedloss") ){
+	if( ! validation.valid ){
+		if( ! isGuided ){
+			// only reset the quick form
 			document.getElementById("report").reset();
+			alert("Not all data is entered/valid");
+			return;
 		}
-		alert("Not all data is entered/valid");
+
+		// Guided flow: send the user back to the earliest step that still
+		// has a problem, rather than stranding them on the results page.
+		var firstBadStep = validation.invalid.reduce(function(min, field){
+			var fieldStep = fieldStepMap[field] || 1;
+			return Math.min(min, fieldStep);
+		}, 4);
+		alert("Some information is missing or invalid. Taking you back to Step " + firstBadStep + " to fix it.");
+		window.location = firstBadStep + ".html";
 		return;
 	}
 
@@ -280,7 +327,7 @@ function runOETCalc(){
         parseFloat(O.getRxTime()),
         30   // see OET-65 Appendix A Table 1 averaging time
         );
-    O.setUncontrolledDTAEIRP(pwrInAnt * O.getDutyCycle() * timeavgmod);  
+    O.setUncontrolledDTAEIRP(pwrInAnt * O.getDutyCycle() * timeavgmod);
     document.getElementById("umapd").value = getPwrDensityUncontrolled(O.getFreq()).toFixed(2);
     document.getElementById("umsdm").value = O.getMinDistanceUncontrolled().toFixed(2);
     document.getElementById("umsdf").value = O.getMinDistanceUncontrolledFeet().toFixed(2);
@@ -291,7 +338,7 @@ function runOETCalc(){
 	document.documentElement.scrollTop = 0; // For Chrome, Firefox, Opera
 
 	// save the current object
-	localStorage.setItem("OET65", O.serialize());
+	saveOET65State();
 }
 
 function clearOETCalc(){
@@ -301,7 +348,6 @@ function clearOETCalc(){
 }
 
 function goPrint(){
-    localStorage.setItem("OET65", O.serialize());
+    saveOET65State();
     window.location = "print.html";
 }
-

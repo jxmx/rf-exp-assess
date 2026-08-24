@@ -48,32 +48,22 @@ window.addEventListener("focus", function(){
     }
 });
 
-// Nav intercepts to set/retrieve the cookies 
+// Nav intercepts to persist state before moving between steps.
+//
+// Field-level validity (the is-valid/is-invalid classes) is only ever
+// live feedback here - it does not gate Next or Back. Whatever is in the
+// form is saved and the user is free to move to any step in either
+// direction. The one hard validation gate is on arrival at the results
+// step (see runOETCalc()/O.validateGuided() in rfecalc.js), which checks
+// every field across all steps from scratch.
 function nextClick(nextpg){
-	let proceedOK = true;
-	let allReportElements = $('#report').find('input, select, checkbox');
-	for( let i=0; i < allReportElements.length; i++){
-		if( ! $("#" + allReportElements[i].id).hasClass("is-valid") ){
-			proceedOK = false;
-		}
-	}
-
-	var fileName = location.href.split("/").slice(-1);
-   	if( fileName == "5.html"){
-		proceedOK = true;
-	}
-
-    if( proceedOK == true){
-		localStorage.setItem("OET65", O.serialize());
-        window.location = nextpg + ".html";
-    } else {
-        alert("Complete all fields to continue");
-    }
-    
+	saveOET65State();
+	window.location = nextpg + ".html";
 }
 
 function backClick(backpg){
-    window.location = backpg + ".html";
+	saveOET65State();
+	window.location = backpg + ".html";
 }
 
 function restartClick(){

@@ -4,7 +4,7 @@
 // at https://raw.githubusercontent.com/jxmx/rf-exp-assess/main/LICENSE
 //
 //
-// oet65.js - Implement the calculations of RF exposure based on FCC 
+// oet65.js - Implement the calculations of RF exposure based on FCC
 // Note all references are based on OET65 Edition 97-01
 // found at https://transition.fcc.gov/Bureaus/Engineering_Technology/Documents/bulletins/oet65/oet65.pdf
 //
@@ -36,7 +36,7 @@ window.addEventListener("load", function(){
 function getPwrDensityControlled(f) {
 	if( f < 0.3){
 		console.log("getPwrDensityControlled(f): Frequency provided out of range");
-		return false;		
+		return false;
 	} else if(f < 3 ){
 		return 100
 	} else if(f < 30){
@@ -56,7 +56,7 @@ function getPwrDensityControlled(f) {
 function getPwrDensityUncontrolled(f) {
 	if( f < 0.3 ){
 		console.log("getPwrDensityUncontrolled(f): Frequency provided out of range");
-		return false;	   
+		return false;
 	} else if(f < 3){
 		return 100
 	} else if(f < 30){
@@ -100,16 +100,68 @@ function dBW2W(dBW){
 }
 
 //
+// Field-level validators.
+//
+// These are the single source of truth for "is this value acceptable" and are
+// shared by the live per-field UI feedback (js/rfecalc.js) and the final
+// readiness check below (OET65Calc.validateGuided()/validateQuick()). Keeping
+// one copy of the rules means a value that displays as valid is guaranteed to
+// also pass the final submission gate, and vice versa.
+function isPresent(v){
+	return v !== null && v !== undefined && v !== "";
+}
+
+function isValidText(v){
+	return isPresent(v) && /^.+$/.test(v);
+}
+
+function isValidFreq(v){
+	return isPresent(v) && v >= 0.3 && v < 100000;
+}
+
+function isValidPower(v){
+	return isPresent(v) && v > 0 && v < 1500.1;
+}
+
+function isValidFeedLength(v){
+	return isPresent(v) && v > 0;
+}
+
+function isValidFeedLoss(v){
+	return isPresent(v) && v > 0 && v < 20;
+}
+
+function isValidGain(v){
+	return isPresent(v) && v > -30 && v < 30;
+}
+
+function isValidTxTime(v){
+	return isPresent(v) && v > 0 && v <= 30;
+}
+
+function isValidRxTime(v){
+	return isPresent(v) && v > 0 && v <= 30;
+}
+
+function isValidDutyCycleLabel(v){
+	return isPresent(v) && v !== "ZZZ";
+}
+
+//
 // Object to store a single calculation
 
 class OET65Calc{
 
+	// schema version of the serialized payload - bump this when the shape
+	// of serialize()/deserialize() changes so old, incompatible localStorage
+	// data is discarded instead of misread
+	static #SCHEMA_VERSION = 2;
+
 	// elements related to data calculations
 	#freq = null;		   		// frequency in MHz
 	#power = null;		  		// power in W
-	#powermw = null;			// power in mW
 	#erp = null;
-	#udtaeirp = null;			// Uncontrolled Duty/Time Average EIRP 
+	#udtaeirp = null;			// Uncontrolled Duty/Time Average EIRP
 	#udtaeirpmw = null;
 	#cdtaeirp = null;			// Controlled Duty/time Average EIRP
 	#cdtaeirpmw = null;
@@ -133,9 +185,9 @@ class OET65Calc{
 	constructor(){}
 
 	serialize(){
-		const s = { "freq" : this.#freq ,
+		const s = { "_v" : OET65Calc.#SCHEMA_VERSION ,
+				"freq" : this.#freq ,
 				"power" : this.#power ,
-				"powermw" : this.#powermw ,
 				"erp" : this.#erp ,
 				"udtaeirp" : this.#udtaeirp,
 				"cdtaeirp" : this.#cdtaeirp ,
@@ -155,65 +207,97 @@ class OET65Calc{
 		return(JSON.stringify(s));
 	}
 
-	deseralize(sj){
-		const s = JSON.parse(sj);
-		this.#freq = s.freq;
-		this.#power = s.power;
-		this.#powermw = s.powermw;
-		this.#erp = s.erp;
-		this.#udtaeirp = s.udtaeirp;
-		this.#udtaeirpmw = s.udtaeirp * 1000;
-		this.#cdtaeirp = s.cdtaeirp;
-		this.#cdtaeirpmw = s.cdtaeirp * 1000;
-		this.#gain = s.gain;
-		this.#groundeffect = s.groundeffect; 
-		this.#mod = s.mod;
-		this.#txtime = s.txtime;
-		this.#rxtime = s.rxtime;
-		this.#dutycycle = s.dutycycle;
-		this.#dclabel = s.dclabel;
-		this.#radioname = s.radioname;
-		this.#feedtype = s.feedtype;
-		this.#feedlength = s.feedlength;
-		this.#feedloss = s.feedloss;
-		this.#feedunit = s.feedunit;
-		this.#antennatype = s.antennatype;
+	// Restore state from a previously-serialized string. Returns true on
+	// success. On any parse failure the object is left untouched and false
+	// is returned so the caller can drop the corrupt data instead of crashing.
+	deserialize(sj){
+		let s;
+		try{
+			s = JSON.parse(sj);
+		} catch(e){
+			console.log("OET65Calc.deserialize: stored data was not valid JSON, ignoring it");
+			return false;
+		}
+		if( s === null || typeof s !== "object" ){
+			console.log("OET65Calc.deserialize: stored data was not an object, ignoring it");
+			return false;
+		}
+
+		this.#freq = s.freq ?? null;
+		this.#power = s.power ?? null;
+		this.#erp = s.erp ?? null;
+		this.#udtaeirp = s.udtaeirp ?? null;
+		this.#udtaeirpmw = isPresent(s.udtaeirp) ? s.udtaeirp * 1000 : null;
+		this.#cdtaeirp = s.cdtaeirp ?? null;
+		this.#cdtaeirpmw = isPresent(s.cdtaeirp) ? s.cdtaeirp * 1000 : null;
+		this.#gain = s.gain ?? null;
+		this.#groundeffect = /^true$/i.test(s.groundeffect) || s.groundeffect === true;
+		this.#mod = s.mod ?? 0.25;
+		this.#txtime = s.txtime ?? null;
+		this.#rxtime = s.rxtime ?? null;
+		this.#dutycycle = s.dutycycle ?? null;
+		this.#dclabel = s.dclabel ?? null;
+		this.#radioname = s.radioname ?? null;
+		this.#feedtype = s.feedtype ?? null;
+		this.#feedlength = s.feedlength ?? null;
+		this.#feedloss = s.feedloss ?? null;
+		this.#feedunit = s.feedunit ?? null;
+		this.#antennatype = s.antennatype ?? null;
+		return true;
 	}
 
-	// Does the class hold enough data to compute a good value?
-	isReady(){
-		if(this.#freq && this.#gain && this.#power && this.#powermw){
-   			return true;
-		}
-        return false;
-    }
+	// Full validation of every field used by the guided (step 1-4) walk-through.
+	// This is the single gate for "can we compute and show a report" - it is
+	// re-run in full at arrival on the results step rather than trusting
+	// per-page checks made on the way there.
+	validateGuided(){
+		const fields = {
+			radioname : isValidText(this.#radioname),
+			freq : isValidFreq(this.#freq),
+			power : isValidPower(this.#power),
+			feedtype : isValidText(this.#feedtype),
+			feedlength : isValidFeedLength(this.#feedlength),
+			feedloss : isValidFeedLoss(this.#feedloss),
+			antennatype : isValidText(this.#antennatype),
+			gain : isValidGain(this.#gain),
+			dutycycle : isValidDutyCycleLabel(this.#dclabel),
+			txtime : isValidTxTime(this.#txtime),
+			rxtime : isValidRxTime(this.#rxtime)
+		};
+		const invalid = Object.keys(fields).filter(function(k){ return !fields[k]; });
+		return { valid : invalid.length === 0, fields : fields, invalid : invalid };
+	}
+
+	// Validation for the one-page quick calculator (oet65.html), which has
+	// no feedline or antenna-type step.
+	validateQuick(){
+		const fields = {
+			power : isValidPower(this.#power),
+			freq : isValidFreq(this.#freq),
+			gain : isValidGain(this.#gain),
+			txtime : isValidTxTime(this.#txtime),
+			rxtime : isValidRxTime(this.#rxtime)
+		};
+		const invalid = Object.keys(fields).filter(function(k){ return !fields[k]; });
+		return { valid : invalid.length === 0, fields : fields, invalid : invalid };
+	}
+
+	isReadyGuided(){
+		return this.validateGuided().valid;
+	}
 
 	isReadyQuick(){
-		if( this.isReady() && this.#txtime && this.#rxtime ){
-			return true;
-		}
-		return false;
-	}
-
-	isReadyGuided(){ 
-		if( this.isReadyQuick() && this.#dutycycle && this.#radioname && this.#feedtype &&
-			this.#feedlength && this.#feedloss && this.#antennatype ){
-			return true;
-		}
-		return false;
+		return this.validateQuick().valid;
 	}
 
 	// get and set freq
-	setFreq(f){ this.#freq = parseFloat(f); }
+	setFreq(f){ this.#freq = f; }
 	getFreq(){ return this.#freq; }
 
 	// get and set power
-	setPower(p){
-		this.#power = parseFloat(p);
-		this.#powermw = parseFloat(p) * 1000;
-	}
+	setPower(p){ this.#power = p; }
 	getPower(){ return this.#power; }
-	getPowerMW(){ return this.#powermw; }
+	getPowerMW(){ return isPresent(this.#power) ? parseFloat(this.#power) * 1000 : null; }
 	setERP(p){ this.#erp = parseFloat(p); }
 	getERP(){ return this.#erp; }
 	setUncontrolledDTAEIRP(p){
@@ -226,7 +310,7 @@ class OET65Calc{
 		this.#cdtaeirpmw = this.#cdtaeirp * 1000;
 	}
 	getControlledDTAEIRP(){ return this.#cdtaeirp; }
-	setGain(dbi){ this.#gain = parseFloat(dbi); }
+	setGain(dbi){ this.#gain = dbi; }
 	getGainVal(){ return this.#gain; }
 	getGainCalcDBI(){ return Math.pow(10, (parseFloat(this.#gain)/10)); }
 
@@ -240,23 +324,23 @@ class OET65Calc{
 		this.#mod = 0.25;
 	}
 	getGroundEffect(){ return this.#groundeffect; }
-	setGroundEffect(value){ this.#groundeffect = /^true$/i.test(value); }
+	setGroundEffect(value){ this.#groundeffect = /^true$/i.test(value) || value === true; }
 	getRadioName() { return this.#radioname; }
 	setRadioName(value) { this.#radioname = value; }
 	getFeedType() { return this.#feedtype; }
 	setFeedType(value) { this.#feedtype = value; }
 	getFeedLength() { return this.#feedlength; }
-	setFeedLength(value) { this.#feedlength = parseFloat(value); }
+	setFeedLength(value) { this.#feedlength = value; }
 	getFeedLoss() { return this.#feedloss; }
-	setFeedLoss(value) { this.#feedloss = parseFloat(value); }
+	setFeedLoss(value) { this.#feedloss = value; }
 	getFeedUnit() { return this.#feedunit; }
 	setFeedUnit(value) { this.#feedunit = value; }
 	getAntennaType() { return this.#antennatype; }
 	setAntennaType(value) { this.#antennatype = value; }
 	getTxTime(){ return this.#txtime; }
-	setTxTime(value){ this.#txtime = parseFloat(value); }
+	setTxTime(value){ this.#txtime = value; }
 	getRxTime(){ return this.#rxtime; }
-	setRxTime(value){ this.#rxtime = parseFloat(value); }
+	setRxTime(value){ this.#rxtime = value; }
 	getDutyCycle() { return this.#dutycycle; }
 	setDutyCycle(value){ this.#dutycycle = parseFloat(value); }
 	getDutyCycleLabel(){ return this.#dclabel; }
