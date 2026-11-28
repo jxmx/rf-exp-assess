@@ -1,83 +1,185 @@
-/* 
- * Black Coral #465362 / rgb(70, 83, 98)
- * Cultured #F4F4F6 / rgb(244, 244, 246)
- * Coquelicot #F34213 / rgb(243, 66, 19)
- * Titanium Yellow #F4E409 / rgb(244, 228, 9)
- * Claret #840032 / rgb(132, 0, 50)
+/*
+ * Application styles built on the Packet Warriors "Carbon & Signal" style guide
+ * https://www.packetwarriors.com/style-guide/
+ *
+ * Load order (per the guide):
+ *   bootstrap.min.css -> pw-tokens.css -> pw-bootstrap.css -> pw-components.css -> local.css
+ *
+ * Use --pw-* tokens only; do not introduce new colours here.
  */
 
 :root {
-	--black-coral: rgb(0, 0, 0);
-	--cultured: rgb(244, 244, 246);
-	--coquelicot: rgb(243, 66, 19);
-	--titanium-yellow: rgb(244, 228, 9);
-	--claret: rgb(132, 0, 50);
+	--bs-form-valid-color: var(--pw-success);
+	--bs-form-valid-border-color: var(--pw-success);
+	--bs-form-invalid-color: var(--pw-danger);
+	--bs-form-invalid-border-color: var(--pw-danger);
+	--bs-progress-bar-bg: var(--pw-action);
+	--bs-progress-bg: var(--pw-raised);
 }
 
 body {
-	background-color: var(--cultured);
+	background-color: var(--pw-canvas);
+	color: var(--pw-text);
+	font: 400 var(--pw-size-base)/1.5 var(--pw-font);
 }
 
-a:active, a:visited, a:hover, a:link {
-	text-decoration: none;
-	color: var(--coquelicot);
+::selection {
+	background: var(--pw-selection);
+	color: var(--pw-on-selection);
 }
 
+/* Links: contrast-tested link token, underlined (brand red is not for text). */
+a {
+	color: var(--pw-link);
+	text-decoration: underline;
+	text-underline-offset: .2em;
+}
+
+a:hover {
+	text-decoration-thickness: 2px;
+}
+
+/* Header: carbon bar with a narrow Signal Red rule. */
 .headerbar {
-	background-color: var(--black-coral); 
-	color: var(--coquelicot);
-	font-size: 1.25em;
-	font-weight: bold;	
+	display: flex;
+	align-items: center;
+	background-color: var(--pw-brand-carbon);
+	color: var(--pw-brand-porcelain);
+	border-bottom: 3px solid var(--pw-brand-signal);
+	font-size: var(--pw-size-xl);
+	font-weight: 700;
+	letter-spacing: -.02em;
+	line-height: 1.1;
 }
 
-.subheaderbar{
-	background-color: var(--black-coral); 
-	color: var(--coquelicot);
-	font-size: 1.25em;
+/* Main content panel. */
+.main-panel {
+	background-color: var(--pw-surface);
+	border: 1px solid var(--pw-border);
+	border-radius: var(--pw-radius-panel);
 }
 
-.choosepath h2{
-	color: var(--coquelicot);
-	font-weight: bolder;
+/* Section headings within forms and reports (panel-title style). */
+.subheaderbar {
+	background-color: var(--pw-raised);
+	color: var(--pw-text);
+	border: 1px solid var(--pw-border);
+	border-radius: var(--pw-radius-panel) var(--pw-radius-panel) 0 0;
+	font-size: var(--pw-size-lg);
+	font-weight: 600;
+	padding: var(--pw-space-3) var(--pw-space-4);
+}
+
+.subheaderbar p {
+	margin: 0;
+}
+
+.choosepath h2,
+.calc-header h2 {
+	color: var(--pw-text);
+	font-weight: 600;
 	text-align: center;
-	font-size: 1.5em;
+	font-size: var(--pw-size-2xl);
+	line-height: 1.2;
+	margin-bottom: var(--pw-space-4);
+}
+
+/* Landing page path cards. */
+.card svg:not(.svgicon) {
+	color: var(--pw-muted);
+	margin-top: var(--pw-space-4);
+}
+
+.card > a {
+	text-decoration: none;
 }
 
 .card-footer {
-	background-color: var(--coquelicot);
-	color: white;
+	background-color: var(--pw-action);
+	color: var(--pw-on-action);
+	border-top: 1px solid var(--pw-control-border);
 	text-align: center;
-	font-weight: bolder;
+	font-weight: 600;
+	min-height: var(--pw-control-height);
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
 
+.card > a:hover .card-footer {
+	background-color: var(--pw-action-hover);
+}
+
+.card > a:active .card-footer {
+	background-color: var(--pw-action-active);
+}
+
+.card-footer:last-child {
+	border-radius: 0 0 var(--pw-radius-panel) var(--pw-radius-panel);
+}
+
+/* Disclaimer: warning status band. */
 .disclaimer {
-	background-color: var(--titanium-yellow);
-	color: black;
-	font-size: 0.8em;
+	background-color: var(--pw-warning-bg);
+	color: var(--pw-text);
+	border-top: 3px solid var(--pw-warning);
+	font-size: var(--pw-size-xs);
 }
 
-.bottom-footer {
-	background-color: var(--black-coral);
-	color: white;
-	font-size: 0.8em;
-}
-
-.disclaimer h2{
+.disclaimer h2 {
+	color: var(--pw-warning);
 	text-align: center;
-	font-size: 1em;
-	font-weight: bolder;
+	font-size: var(--pw-size-sm);
+	font-weight: 700;
+	margin-top: var(--pw-space-2);
 }
 
-.form-l label {
-	font-weight: bold;
+.disclaimer h2::before {
+	content: "! ";
+}
+
+/* Bottom footer: carbon bar, neutral underlined links. */
+.bottom-footer {
+	background-color: var(--pw-brand-carbon);
+	color: var(--pw-brand-pewter);
+	font-size: var(--pw-size-xs);
+}
+
+.bottom-footer p {
+	margin: var(--pw-space-2) 0;
+}
+
+.bottom-footer a {
+	color: var(--pw-brand-porcelain);
+}
+
+.bottom-footer a:focus-visible {
+	outline-color: var(--pw-brand-amber) !important;
+}
+
+/* Forms */
+.form-l label,
+.report-out label {
+	font-weight: 600;
 }
 
 .report-out label {
-	text-align: right;	
-	font-weight: bold;
+	text-align: right;
 }
 
-#svgdefs{
+/* Calculated values: mono, tabular figures. */
+.report-out .form-control-plaintext,
+.td-value {
+	font-family: var(--pw-mono);
+	font-variant-numeric: tabular-nums;
+	color: var(--pw-text);
+}
+
+button.pw-btn {
+	margin: 0 var(--pw-space-1) var(--pw-space-2) 0;
+}
+
+#svgdefs {
 	position: absolute;
 	width: 0;
 	height: 0;
@@ -87,36 +189,27 @@ a:active, a:visited, a:hover, a:link {
 .svgicon {
 	width: 1.2em;
 	height: 1.2em;
+	flex: none;
 }
 
-.calc-header h2{
-	color: var(--coquelicot);
-	font-weight: bolder;
-	text-align: center;
-	font-size: 1.5em;
+/* Table section rows in the quick calculator. */
+.table-primary {
+	--bs-table-bg: var(--pw-raised);
+	--bs-table-color: var(--pw-text);
+	--bs-table-border-color: var(--pw-border);
 }
 
-.table-primary td{
-	color: var(--titanium-yellow);
-	background-color: var(--black-coral);
+.table-primary td {
+	font-weight: 600;
 }
 
-button {
-	background-color: var(--coquelicot);
-	border: none;
-	color: white;
-	font-weight: bold;
-	text-align: center;
-	text-decoration: none;
-	display: inline-block;
-	padding-top: 5px;
-	padding-bottom: 5px;
-	padding-left: 10px;
-	padding-right: 10px;
+.progress {
+	height: .5rem;
+	border-radius: var(--pw-radius);
 }
 
 .progress-bar {
-	background-color: var(--coquelicot);	
+	background-color: var(--pw-action);
 }
 
 .not-printable {
@@ -125,36 +218,46 @@ button {
 
 @media print {
 	html, body {
-		
 		font-size: 11pt;
+		background: #fff;
+		color: #000;
 	}
 
 	table h2 {
 		font-size: 14pt;
-		font-weight: bolder;
+		font-weight: 700;
 	}
 
 	.td-field {
-		font-weight: bolder;
+		font-weight: 700;
 	}
-	
+
 	.td-value {
-		font-family: 'Courier New', Courier, monospace;
+		font-family: var(--pw-mono);
 	}
 
 	.disclaimer {
-		color: black;
+		background: #fff;
+		color: #000;
+		border-top: 1px solid #000;
 		font-size: 0.8em;
 	}
-	
-	.bottom-footer {
-		font-size: 0.8em;
-	}
-	
-	.disclaimer h2{
+
+	.disclaimer h2 {
+		color: #000;
 		text-align: center;
 		font-size: 1em;
-		font-weight: bolder;
+		font-weight: 700;
+	}
+
+	.bottom-footer {
+		background: #fff;
+		color: #000;
+		font-size: 0.8em;
+	}
+
+	.bottom-footer a {
+		color: #000;
 	}
 
 	.form-check-input:checked {

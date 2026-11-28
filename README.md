@@ -5,3 +5,9 @@ The RF Exposure Assessment Calculator is a tool for licensed radio amateurs to c
 ## System Requirements
 
 The RF Exposure Calculator can be installed on any standard webserver. The entire system uses HTML5, JavaScript, and CSS with no server-side components. Clients must be reasonably modern versions of Chrome, Edge, Firefox, or Safari. This system will not work with Internet Explorer and is not tested against other browsers such as Opera or Konqueror/KTHML-based browsers. Any browser that implements the common specs for HTML5, CSS, and JavaScript should have no problems however.
+
+## Styling and Third-Party Assets
+
+Styling follows the [Packet Warriors "Carbon & Signal" style guide](https://www.packetwarriors.com/style-guide/) (`css/pw-*.css`, `img/logo/`).
+
+The bundled [IBM Plex Sans and IBM Plex Mono](https://github.com/IBM/plex) fonts in `fonts/` are Copyright © 2017 IBM Corp. and licensed under the SIL Open Font License 1.1; see `fonts/LICENSE-IBMPlexSans.txt` and `fonts/LICENSE-IBMPlexMono.txt`.
