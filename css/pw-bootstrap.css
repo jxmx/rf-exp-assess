@@ -1,0 +1,131 @@
+/* Bootstrap 5.3 runtime adapter. Load bootstrap.min.css first, then tokens, then this.
+   Put data-bs-theme and data-pw-product on the same root element. */
+:root, [data-bs-theme=light], [data-bs-theme=dark] {
+ --bs-font-sans-serif:var(--pw-font);
+ --bs-font-monospace:var(--pw-mono);
+ --bs-body-font-family:var(--pw-font);
+ --bs-body-color:var(--pw-text);
+ --bs-body-color-rgb:var(--pw-text-rgb);
+ --bs-body-bg:var(--pw-canvas);
+ --bs-body-bg-rgb:var(--pw-canvas-rgb);
+ --bs-emphasis-color:var(--pw-text);
+ --bs-emphasis-color-rgb:var(--pw-text-rgb);
+ --bs-secondary-color:var(--pw-muted);
+ --bs-secondary-color-rgb:var(--pw-muted-rgb);
+ --bs-secondary-bg:var(--pw-surface);
+ --bs-secondary-bg-rgb:var(--pw-surface-rgb);
+ --bs-tertiary-color:var(--pw-muted);
+ --bs-tertiary-color-rgb:var(--pw-muted-rgb);
+ --bs-tertiary-bg:var(--pw-raised);
+ --bs-tertiary-bg-rgb:var(--pw-raised-rgb);
+ --bs-border-color:var(--pw-border);
+ --bs-border-color-translucent:rgba(var(--pw-border-rgb), .8);
+ --bs-border-radius:var(--pw-radius);
+ --bs-border-radius-sm:var(--pw-radius);
+ --bs-border-radius-lg:var(--pw-radius-panel);
+ --bs-border-radius-xl:var(--pw-radius-panel);
+ --bs-link-color:var(--pw-link);
+ --bs-link-color-rgb:var(--pw-link-rgb);
+ --bs-link-hover-color:var(--pw-link);
+ --bs-link-hover-color-rgb:var(--pw-link-rgb);
+ --bs-primary:var(--pw-action);
+ --bs-primary-rgb:var(--pw-action-rgb);
+ --bs-success:var(--pw-success);
+ --bs-success-rgb:var(--pw-success-rgb);
+ --bs-warning:var(--pw-warning);
+ --bs-warning-rgb:var(--pw-warning-rgb);
+ --bs-danger:var(--pw-danger);
+ --bs-danger-rgb:var(--pw-danger-rgb);
+ --bs-info:var(--pw-info);
+ --bs-info-rgb:var(--pw-info-rgb);
+ --bs-secondary:var(--pw-muted);
+ --bs-secondary-rgb:var(--pw-muted-rgb);
+ --bs-primary-text-emphasis:var(--pw-link);
+ --bs-primary-bg-subtle:var(--pw-selection);
+ --bs-primary-border-subtle:var(--pw-control-border);
+ --bs-success-text-emphasis:var(--pw-success);
+ --bs-success-bg-subtle:var(--pw-success-bg);
+ --bs-success-border-subtle:var(--pw-success);
+ --bs-warning-text-emphasis:var(--pw-warning);
+ --bs-warning-bg-subtle:var(--pw-warning-bg);
+ --bs-warning-border-subtle:var(--pw-warning);
+ --bs-danger-text-emphasis:var(--pw-danger);
+ --bs-danger-bg-subtle:var(--pw-danger-bg);
+ --bs-danger-border-subtle:var(--pw-danger);
+ --bs-info-text-emphasis:var(--pw-info);
+ --bs-info-bg-subtle:var(--pw-info-bg);
+ --bs-info-border-subtle:var(--pw-info);
+ --bs-secondary-text-emphasis:var(--pw-muted);
+ --bs-secondary-bg-subtle:var(--pw-raised);
+ --bs-secondary-border-subtle:var(--pw-control-border);
+ --bs-code-color:var(--pw-text);
+ --bs-focus-ring-color:rgba(var(--pw-focus-rgb),.55);
+}
+.btn-primary {
+ --bs-btn-color:var(--pw-on-action); --bs-btn-bg:var(--pw-action); --bs-btn-border-color:var(--pw-action);
+ --bs-btn-hover-color:var(--pw-on-action); --bs-btn-hover-bg:var(--pw-action-hover); --bs-btn-hover-border-color:var(--pw-action-hover);
+ --bs-btn-active-color:var(--pw-on-action); --bs-btn-active-bg:var(--pw-action-active); --bs-btn-active-border-color:var(--pw-action-active);
+ --bs-btn-disabled-color:var(--pw-disabled); --bs-btn-disabled-bg:var(--pw-disabled-bg); --bs-btn-disabled-border-color:var(--pw-border);
+ --bs-btn-focus-shadow-rgb:var(--pw-focus-rgb);
+}
+.btn-outline-primary,.btn-secondary,.btn-outline-secondary {
+ --bs-btn-color:var(--pw-text); --bs-btn-bg:var(--pw-surface); --bs-btn-border-color:var(--pw-control-border);
+ --bs-btn-hover-color:var(--pw-text); --bs-btn-hover-bg:var(--pw-hover); --bs-btn-hover-border-color:var(--pw-control-border);
+ --bs-btn-active-color:var(--pw-text); --bs-btn-active-bg:var(--pw-raised); --bs-btn-active-border-color:var(--pw-control-border);
+ --bs-btn-disabled-color:var(--pw-disabled); --bs-btn-disabled-bg:var(--pw-disabled-bg); --bs-btn-disabled-border-color:var(--pw-border);
+}
+.btn-outline-danger {
+ --bs-btn-color:var(--pw-danger); --bs-btn-border-color:var(--pw-danger);
+ --bs-btn-hover-color:var(--pw-danger); --bs-btn-hover-bg:var(--pw-danger-bg); --bs-btn-hover-border-color:var(--pw-danger);
+ --bs-btn-active-color:var(--pw-danger); --bs-btn-active-bg:var(--pw-danger-bg); --bs-btn-active-border-color:var(--pw-danger);
+}
+.btn { font-weight:600; border-radius:var(--pw-radius); min-height:var(--pw-control-height); }
+.card { --bs-card-bg:var(--pw-surface); --bs-card-border-color:var(--pw-border); --bs-card-border-radius:var(--pw-radius-panel); --bs-card-cap-bg:var(--pw-raised); --bs-card-color:var(--pw-text); }
+.table {
+ --bs-table-color:var(--pw-text); --bs-table-bg:var(--pw-surface); --bs-table-border-color:var(--pw-border);
+ --bs-table-striped-color:var(--pw-text); --bs-table-striped-bg:var(--pw-canvas);
+ --bs-table-hover-color:var(--pw-text); --bs-table-hover-bg:var(--pw-hover);
+ --bs-table-active-color:var(--pw-on-selection); --bs-table-active-bg:var(--pw-selection);
+}
+.table thead th { background:var(--pw-raised); color:var(--pw-text); }
+.form-control,.form-select { background-color:var(--pw-inset); color:var(--pw-text); border-color:var(--pw-control-border); min-height:var(--pw-control-height); }
+.form-control::placeholder { color:var(--pw-muted); opacity:1; }
+.form-control:focus,.form-select:focus { background-color:var(--pw-inset); color:var(--pw-text); border-color:var(--pw-focus); box-shadow:none; }
+.form-check-input { border-color:var(--pw-control-border); }
+.form-check-input:checked { background-color:var(--pw-action); border-color:var(--pw-action); }
+/* The compiled default check graphic is white; ensure it stays legible on amber. */
+[data-pw-product=firefly] .form-check-input:checked { background-color:var(--pw-brand-signal); border-color:var(--pw-brand-signal); }
+:focus-visible { outline:2px solid var(--pw-focus)!important; outline-offset:3px; }
+.dropdown-menu { --bs-dropdown-bg:var(--pw-surface); --bs-dropdown-border-color:var(--pw-border); --bs-dropdown-link-color:var(--pw-text); --bs-dropdown-link-hover-color:var(--pw-text); --bs-dropdown-link-hover-bg:var(--pw-hover); --bs-dropdown-link-active-color:var(--pw-on-selection); --bs-dropdown-link-active-bg:var(--pw-selection); }
+.modal { --bs-modal-bg:var(--pw-surface); --bs-modal-color:var(--pw-text); --bs-modal-border-color:var(--pw-border); --bs-modal-header-border-color:var(--pw-border); --bs-modal-footer-border-color:var(--pw-border); }
+.nav-tabs { --bs-nav-tabs-border-color:var(--pw-border); --bs-nav-tabs-link-active-color:var(--pw-text); --bs-nav-tabs-link-active-bg:var(--pw-surface); --bs-nav-tabs-link-active-border-color:var(--pw-border) var(--pw-border) var(--pw-surface); }
+.nav-pills { --bs-nav-pills-link-active-color:var(--pw-on-action); --bs-nav-pills-link-active-bg:var(--pw-action); }
+.text-bg-primary { color:var(--pw-on-action)!important; }
+.text-bg-success,.text-bg-warning,.text-bg-danger,.text-bg-info { color:var(--pw-canvas)!important; }
+@media(pointer:coarse){ .btn,.form-control,.form-select { min-height:44px; } }
+@media(forced-colors:active){ :focus-visible { outline-color:Highlight!important; } .btn,.form-control,.form-select { border:1px solid ButtonText; } }
+[data-bs-theme=light] .text-bg-success,[data-bs-theme=light] .text-bg-warning,[data-bs-theme=light] .text-bg-danger,[data-bs-theme=light] .text-bg-info { color:#fff!important; }
+/* Dark red is a graphic/filled-control accent; use readable neutral link text. */
+[data-bs-theme=dark] .text-primary { color:var(--pw-link)!important; }
+.btn-success {
+ --bs-btn-color:var(--pw-canvas); --bs-btn-bg:var(--pw-success); --bs-btn-border-color:var(--pw-success);
+ --bs-btn-hover-color:var(--pw-success); --bs-btn-hover-bg:var(--pw-success-bg); --bs-btn-hover-border-color:var(--pw-success);
+ --bs-btn-active-color:var(--pw-success); --bs-btn-active-bg:var(--pw-success-bg); --bs-btn-active-border-color:var(--pw-success);
+}
+.btn-warning {
+ --bs-btn-color:var(--pw-canvas); --bs-btn-bg:var(--pw-warning); --bs-btn-border-color:var(--pw-warning);
+ --bs-btn-hover-color:var(--pw-warning); --bs-btn-hover-bg:var(--pw-warning-bg); --bs-btn-hover-border-color:var(--pw-warning);
+ --bs-btn-active-color:var(--pw-warning); --bs-btn-active-bg:var(--pw-warning-bg); --bs-btn-active-border-color:var(--pw-warning);
+}
+.btn-danger {
+ --bs-btn-color:var(--pw-danger); --bs-btn-bg:var(--pw-danger-bg); --bs-btn-border-color:var(--pw-danger);
+ --bs-btn-hover-color:var(--pw-text); --bs-btn-hover-bg:var(--pw-danger-bg); --bs-btn-hover-border-color:var(--pw-danger);
+ --bs-btn-active-color:var(--pw-text); --bs-btn-active-bg:var(--pw-danger-bg); --bs-btn-active-border-color:var(--pw-danger);
+}
+.btn-info {
+ --bs-btn-color:var(--pw-text); --bs-btn-bg:var(--pw-info-bg); --bs-btn-border-color:var(--pw-control-border);
+ --bs-btn-hover-color:var(--pw-text); --bs-btn-hover-bg:var(--pw-hover); --bs-btn-hover-border-color:var(--pw-control-border);
+ --bs-btn-active-color:var(--pw-text); --bs-btn-active-bg:var(--pw-raised); --bs-btn-active-border-color:var(--pw-control-border);
+}
+[data-bs-theme=light] .btn-success,[data-bs-theme=light] .btn-warning { --bs-btn-color:#fff; }
+.btn-primary { --bs-btn-border-color:var(--pw-control-border); --bs-btn-hover-border-color:var(--pw-control-border); --bs-btn-active-border-color:var(--pw-control-border); }

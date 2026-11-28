@@ -1,12 +1,18 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" data-bs-theme="light">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Amateur Radio RF Exposure Calculator</title>
 	<link href="css/bootstrap.min.css" rel="stylesheet">
+	<link href="css/pw-tokens.css" rel="stylesheet">
+	<link href="css/pw-fonts.css" rel="stylesheet">
+	<link href="css/pw-bootstrap.css" rel="stylesheet">
+	<link href="css/pw-components.css" rel="stylesheet">
 	<link href="css/local.css" rel="stylesheet">
-    <link rel="shortcut icon" href="img/rflogo.webp" sizes="any">
+    <link rel="icon" href="img/logo/favicon.ico" sizes="32x32">
+    <link rel="icon" href="img/logo/packet-warriors-favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="img/logo/apple-touch-icon-180x180.png">
 </head>
 <body>
     <svg aria-hidden="true" id="svgdefs" version="2" xmlns="http://www.w3.org/2000/svg">
@@ -30,8 +36,8 @@
         </defs>
     </svg>
     <header>
-        <div class="container-fluid p-1 mb-5 headerbar">
-            <img src="img/rflogo.webp" height="50px" class="mx-2" />
+        <div class="container-fluid px-3 py-3 mb-5 headerbar">
+            <img src="img/logo/packet-warriors-flat-dark.svg" height="40" width="50" class="me-2" alt="Packet Warriors">
             <span class="mx-3">RF Exposure Assessment Calculator</span>
         </div>    
         <div id="not-printable" class="not-printable">
@@ -40,7 +46,7 @@
     </header>
 
 <main id="mainbody">
-	<div class="container-md bg-white p-3 mb-5">
+	<div class="container-md main-panel p-3 mb-5">
         <div class="row calc-header">
             <h2>RF Exposure Assessment - OET-65 Calculation</h2>
             <div class="progress p-0">
@@ -56,7 +62,7 @@
                     <div class="row">
                         <div class="col-md-6 px-5 report-out">
                             <div class="mb-3 subheaderbar">
-                                <p class="text-center text-white text-bold">Entered Station Information</p>
+                                <p class="text-center">Entered Station Information</p>
                             </div>
                             <div class="row">
                                 <label class="col-md-8 col-form-label" for="radioname">Radio</label>
@@ -141,7 +147,7 @@
 
                         <div class="col-6 px-5 report-out">
                             <div class="mb-3 subheaderbar">
-                                <p class="text-center text-white">Uncontrolled Exposure Information</p>
+                                <p class="text-center">Uncontrolled Exposure Information</p>
                             </div>
                             <div class="row">
                                 <label class="col-md-8 col-form-label" for="umapd">Maximum Allowed Power Density
@@ -174,7 +180,7 @@
 
 
                             <div class="row  subheaderbar mt-5">
-                                <p class="text-center text-white">Controlled Exposure Information</p>
+                                <p class="text-center">Controlled Exposure Information</p>
                             </div>
 
                             <div class="row">
@@ -213,10 +219,10 @@
         </div>
         <div class="row">
             <div class="mb-3 text-center">
-				<button type="button" class="shadow" onclick="backClick('4')" aria-label="Back"><svg class="svgicon"><use href="#lt-chevron"></use></svg>&nbsp;Back</button>
-                <button type="button" class="d-print-none shadow" onclick="restartClick('1')" aria-label="New Assessment">New Assessment&nbsp;<svg class="svgicon"><use href="#refresh"></use></svg></button>
-                <button type="button" class="d-print-none shadow" onclick="nextClick('6')" aria-label="Changes">Change Freq or Power&nbsp;<svg class="svgicon"><use href="#adjustments"></use></svg></button>
-                <button type="button" class="d-print-none shadow" onclick="goPrint()" aria-label="Print">Print Assessment&nbsp;<svg class="svgicon"><use href="#printer"></use></svg></button>
+				<button type="button" class="pw-btn" onclick="backClick('4')" aria-label="Back"><svg class="svgicon"><use href="#lt-chevron"></use></svg>Back</button>
+                <button type="button" class="pw-btn d-print-none" onclick="restartClick('1')" aria-label="New Assessment">New Assessment<svg class="svgicon"><use href="#refresh"></use></svg></button>
+                <button type="button" class="pw-btn d-print-none" onclick="nextClick('6')" aria-label="Changes">Change Freq or Power<svg class="svgicon"><use href="#adjustments"></use></svg></button>
+                <button type="button" class="pw-btn pw-btn-primary d-print-none" onclick="goPrint()" aria-label="Print">Print Assessment<svg class="svgicon"><use href="#printer"></use></svg></button>
             </div>
         </div>
 	</div>

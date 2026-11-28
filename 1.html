@@ -1,12 +1,18 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" data-bs-theme="light">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Amateur Radio RF Exposure Calculator</title>
 	<link href="css/bootstrap.min.css" rel="stylesheet">
+	<link href="css/pw-tokens.css" rel="stylesheet">
+	<link href="css/pw-fonts.css" rel="stylesheet">
+	<link href="css/pw-bootstrap.css" rel="stylesheet">
+	<link href="css/pw-components.css" rel="stylesheet">
 	<link href="css/local.css" rel="stylesheet">
-	<link rel="shortcut icon" href="img/rflogo.webp" sizes="any">
+	<link rel="icon" href="img/logo/favicon.ico" sizes="32x32">
+	<link rel="icon" href="img/logo/packet-warriors-favicon.svg" type="image/svg+xml">
+	<link rel="apple-touch-icon" href="img/logo/apple-touch-icon-180x180.png">
 </head>
 <body>
     <svg aria-hidden="true" id="svgdefs" version="2" xmlns="http://www.w3.org/2000/svg">
@@ -24,13 +30,13 @@
         </defs>
     </svg>
     <header>
-        <div class="container-fluid p-1 mb-5 headerbar">
-            <img src="img/rflogo.webp" height="50px" class="mx-2" />
+        <div class="container-fluid px-3 py-3 mb-5 headerbar">
+            <img src="img/logo/packet-warriors-flat-dark.svg" height="40" width="50" class="me-2" alt="Packet Warriors">
             <span class="mx-3">RF Exposure Assessment Calculator</span>
         </div>    
     </header>
 <main>
-	<div class="container-md bg-white p-3 mb-5">
+	<div class="container-md main-panel p-3 mb-5">
         <div class="row calc-header">
             <h2>Step 1 - Determine Maximum Radio Output Power</h2>
             <div class="progress p-0">
@@ -63,7 +69,7 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3 subheaderbar">
-                                    <p class="text-center text-white text-bold">Enter Radio, Frequency, &amp; Power</p>
+                                    <p class="text-center">Enter Radio, Frequency, &amp; Power</p>
                                 </div>
                                 <div class="mb-3">
                                     <label for="radioname">Radio Make/Model</label>
@@ -80,8 +86,8 @@
                                     <input type="text" class="form-control" id="power" name="power" required>
                                 </div>
                                 <div class="mb-3">
-                                    <button type="button" onclick="nextClick('2')" aria-label="Next" class="shadow">Next&nbsp;<svg class="svgicon"><use href="#rt-chevron"></use></svg></button>
-									<button type="button" onclick="restartClick()" aria-label="Clear Calculation" class="shadow">Clear Calculation&nbsp;<svg class="svgicon"><use href="#trash"></use></svg></button>
+                                    <button type="button" onclick="nextClick('2')" aria-label="Next" class="pw-btn pw-btn-primary">Next<svg class="svgicon"><use href="#rt-chevron"></use></svg></button>
+									<button type="button" onclick="restartClick()" aria-label="Clear Calculation" class="pw-btn">Clear Calculation<svg class="svgicon"><use href="#trash"></use></svg></button>
 								</div>
 
                             </div>
